@@ -1,0 +1,4 @@
+Merge this alias into Laravel bootstrap/app.php middleware configuration (do not overwrite the full file):
+->withMiddleware(function (\Illuminate\Foundation\Configuration\Middleware $middleware) {
+    $middleware->alias(['role' => \App\Http\Middleware\RoleMiddleware::class]);
+})

@@ -1,0 +1,4 @@
+<?php
+namespace App\Http\Controllers\Api;
+use App\Http\Controllers\Controller;use App\Models\Colis;
+class ReportController extends Controller {public function summary(){return ['total'=>Colis::count(),'by_status'=>Colis::selectRaw('status,count(*) as total')->groupBy('status')->get(),'revenue'=>Colis::where('status','LIVRE')->sum('price')];}public function csv(){ $rows=Colis::select('tracking_number','status','recipient_name','recipient_phone','destination_address','price','created_at')->get();$out=fopen('php://temp','w+');fputcsv($out,['Tracking','Status','Recipient','Phone','Destination','Price','Created']);foreach($rows as $row)fputcsv($out,$row->toArray());rewind($out);return response(stream_get_contents($out),200,['Content-Type'=>'text/csv','Content-Disposition'=>'attachment; filename="colis.csv"']);}}

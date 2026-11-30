@@ -1,0 +1,12 @@
+<?php
+namespace App\Http\Controllers\Api;
+use App\Http\Controllers\Controller;use App\Models\Colis;use App\Models\HistoriqueStatut;use Illuminate\Http\Request;use Illuminate\Support\Str;
+class ColisController extends Controller {
+ public function index(Request $r){$u=$r->user();$q=Colis::with(['client:id,name,email','livreur:id,name','history']);if($u->role==='CLIENT')$q->where('client_id',$u->id);elseif($u->role==='LIVREUR')$q->where('livreur_id',$u->id);return $q->latest()->paginate(20);}
+ public function store(Request $r){$d=$r->validate(['recipient_name'=>'required|string','recipient_phone'=>'required|string','origin_address'=>'required|string','destination_address'=>'required|string','description'=>'nullable|string','weight'=>'required|numeric|min:0.1','delivery_notes'=>'nullable|string']);$d['client_id']=$r->user()->id;$d['tracking_number']='SC-'.strtoupper(Str::random(10));$d['status']='EN_ATTENTE';$d['price']=$this->priceForWeight($d['weight']);$c=Colis::create($d);HistoriqueStatut::create(['colis_id'=>$c->id,'user_id'=>$r->user()->id,'status'=>$c->status]);return response()->json($c,201);}
+ public function show(Colis $colis){return $colis->load(['client:id,name','livreur:id,name','history.user:id,name']);}
+ public function track(Request $r){$d=$r->validate(['tracking_number'=>'required|string']);$c=Colis::where('tracking_number',$d['tracking_number'])->firstOrFail();return $c->load(['history.user:id,name']);}
+ public function updateStatus(Request $r,Colis $colis){$d=$r->validate(['status'=>'required|in:EN_ATTENTE,EN_PREPARATION,EN_COURS,EN_LIVRAISON,LIVRE,ANNULE','notes'=>'nullable|string']);$u=$r->user();if($u->role==='LIVREUR'&&$colis->livreur_id!==$u->id)abort(403);$colis->status=$d['status'];$colis->save();HistoriqueStatut::create(['colis_id'=>$colis->id,'user_id'=>$u->id,'status'=>$d['status'],'notes'=>$d['notes']??null]);return $colis->load('history');}
+ public function assign(Request $r,Colis $colis){$d=$r->validate(['livreur_id'=>'required|exists:users,id']);if(!\App\Models\User::where('id',$d['livreur_id'])->where('role','LIVREUR')->exists())return response()->json(['message'=>'User is not a courier'],422);$colis->livreur_id=$d['livreur_id'];$colis->save();return $colis;}
+ private function priceForWeight(float $w){$t=\App\Models\Tarif::where('active',true)->where('min_weight','<=',$w)->where('max_weight','>=',$w)->first();return $t? $t->price:50;}
+}

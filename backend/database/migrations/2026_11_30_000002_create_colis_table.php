@@ -1,0 +1,3 @@
+<?php
+use Illuminate\Database\Migrations\Migration;use Illuminate\Database\Schema\Blueprint;use Illuminate\Support\Facades\Schema;
+return new class extends Migration {public function up():void{Schema::create('colis',function(Blueprint $t){$t->id();$t->string('tracking_number')->unique();$t->foreignId('client_id')->constrained('users');$t->foreignId('livreur_id')->nullable()->constrained('users');$t->string('recipient_name');$t->string('recipient_phone');$t->text('origin_address');$t->text('destination_address');$t->text('description')->nullable();$t->decimal('weight',8,2);$t->decimal('price',10,2);$t->string('status')->default('EN_ATTENTE');$t->text('delivery_notes')->nullable();$t->timestamps();});}public function down():void{Schema::dropIfExists('colis');}};
