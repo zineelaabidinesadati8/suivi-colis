@@ -233,3 +233,10 @@ svg { vertical-align: middle; }
 @media (max-width: 575px) {
   .filters-5 { grid-template-columns: 1fr; }
 }
+
+
+/* Notification discrète */
+.app-toast { position: fixed; z-index: 1100; right: 1rem; top: 1rem; display: flex; gap: .65rem; align-items: center; max-width: min(420px, calc(100vw - 2rem)); padding: .85rem 1rem; background: #173f35; color: #fff; border-radius: 12px; box-shadow: 0 10px 30px #0002; }
+.app-toast button { border: 0; background: transparent; color: inherit; font-size: 1.2rem; margin-left: auto; }
+.role-card-disabled { opacity: .65; cursor: not-allowed; display: flex; flex-direction: column; gap: .4rem; }
+@media print { body * { visibility: hidden !important; } .content, .content * { visibility: visible !important; } .content { position: absolute; inset: 0; width: 100%; } button, .sidebar, .header, .bottom-nav, .filters-grid { display: none !important; } .panel { box-shadow: none !important; break-inside: avoid; } }

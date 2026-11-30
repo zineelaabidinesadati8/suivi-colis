@@ -137,8 +137,8 @@ export async function register(data) {
   if (![ROLES.CLIENT, ROLES.LIVREUR].includes(data.role)) {
     throw new Error('Type de compte invalide.');
   }
-  if (data.role === ROLES.LIVREUR && !data.ville) {
-    throw new Error("Choisissez votre ville d'intervention.");
+  if (data.role === ROLES.LIVREUR) {
+    throw new Error('Les comptes livreurs doivent être créés par l’administration.');
   }
   return createUser(data);
 }

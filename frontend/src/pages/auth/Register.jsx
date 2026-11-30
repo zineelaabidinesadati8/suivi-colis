@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Truck, User } from 'lucide-react';
+import { ArrowLeft, User } from 'lucide-react';
 import Logo from '../../components/common/Logo.jsx';
 import FormField from '../../components/forms/FormField.jsx';
 import SelectField from '../../components/forms/SelectField.jsx';
@@ -64,11 +64,10 @@ export default function Register() {
               <strong>Client</strong>
               <span className="muted small">J'envoie et je suis mes colis.</span>
             </button>
-            <button type="button" className="role-card" onClick={() => setRole(ROLES.LIVREUR)}>
-              <Truck size={30} />
+            <div className="role-card role-card-disabled" aria-disabled="true">
               <strong>Livreur</strong>
-              <span className="muted small">Je livre les colis de ma ville.</span>
-            </button>
+              <span className="muted small">Les comptes livreurs sont créés par l'administration.</span>
+            </div>
           </div>
           <p className="text-center mt-3 mb-0 small">Déjà un compte ? <Link to="/login" className="brand fw-semibold">Se connecter</Link></p>
         </div>

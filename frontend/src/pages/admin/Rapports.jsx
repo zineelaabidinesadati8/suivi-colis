@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import PageHeader from '../../components/admin/PageHeader.jsx';
 import StatBlock from '../../components/admin/StatBlock.jsx';
 import DataTable from '../../components/admin/DataTable.jsx';
@@ -84,6 +84,7 @@ export default function Rapports() {
       </div>
 
       <div className="d-flex gap-2 flex-wrap mb-3">
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => window.print()}><FileText size={14} /> Exporter en PDF (Imprimer)</button>
         {Object.keys(exports).map((k) => (
           <button key={k} type="button" className="btn btn-soft btn-sm" onClick={exports[k]}><Download size={14} /> Exporter : {k}</button>
         ))}

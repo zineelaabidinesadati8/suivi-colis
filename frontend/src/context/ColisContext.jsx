@@ -9,6 +9,7 @@ import { formatPrice } from '../utils/format.js';
 import { dansSaVille, isOnTournee, sortTournee } from '../utils/tournee.js';
 import { ROLES } from '../utils/roles.js';
 import { villesOf } from '../utils/cities.js';
+import { notify } from '../components/common/Notifications.jsx';
 import { useUsers } from '../hooks/useUsers.js';
 
 export const ColisContext = createContext(null);
@@ -195,6 +196,7 @@ export function ColisProvider({ children }) {
       c.numero === numero && c.statut === cible.statut ? { ...c, statut, historique: [...c.historique, evenement] } : c
     )));
     journal(admin, 'Changement de statut', numero, `${cible.statut} → ${statut}${motif.trim() ? ` (${motif.trim()})` : ''}`);
+    notify(`Colis ${numero} : statut modifié en « ${statut} »`);
   }
 
   // Changement de statut par un livreur.
@@ -216,6 +218,7 @@ export function ColisProvider({ children }) {
     const date = new Date().toISOString();
     const evenement = { statut, date, par: livreur.nom, parId: livreur.id, ...(detail && { detail }) };
     logOperation({ par: livreur.nom, parId: livreur.id, entite: 'Colis', action: 'Changement de statut', cible: numero, detail: `${cible.statut} → ${statut}${detail ? ` (${detail})` : ''}` });
+    notify(`Colis ${numero} : statut changé en « ${statut} »`);
     setColis((list) => list.map((c) => (
       // Re-vérifié sur la liste à jour : un double clic ne crée pas deux étapes
       c.numero === numero && c.livreurId === livreur.id && permis(c)
